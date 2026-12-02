@@ -127,31 +127,43 @@ category: Interactive
     });
 
 
+// Keys must match the "season" values in boards.json (e.g. '2024-25')
 const seasonEvents = {
-  '2023-2024': {
+  '2023-24': {
     marchStart: '2024-03-21',
     marchEnd: '2024-04-08',
     combineStart: '2024-05-12',
     combineEnd: '2024-05-19'
   },
-  '2024-2025': {
+  '2024-25': {
     marchStart: '2025-03-20',
     marchEnd: '2025-04-07',
     combineStart: '2025-05-11',
     combineEnd: '2025-05-18'
   },
-  '2025-2026': {
+  '2025-26': {
     marchStart: '2026-03-19',
     marchEnd: '2026-04-06',
     combineStart: '2026-05-10',
     combineEnd: '2026-05-17'
+  },
+  '2026-27': {
+    marchStart: '2027-03-18',
+    marchEnd: '2027-04-05'
+    // TODO: add combineStart / combineEnd once the 2027 Combine dates are announced
   }
 };
 
 
 const selectedEvents = seasonEvents[season];
 
-const eventShapes = selectedEvents ? [
+// Latest board date this season: event lines after it are hidden,
+// so future events don't stretch the x-axis. They appear automatically
+// once boards.json has boards dated on or after them.
+const lastBoardDate = seasonData.reduce(
+  (max, d) => d.boardDate > max ? d.boardDate : max, '');
+
+const eventShapes = (selectedEvents ? [
   // March Madness boundaries
   {
     type: 'line',
@@ -211,7 +223,7 @@ const eventShapes = selectedEvents ? [
       dash: 'dash'
     }
   }
-] : [];
+] : []).filter(shape => shape.x0 && shape.x0 <= lastBoardDate);
 
 
     
@@ -251,7 +263,7 @@ const layout = {
     automargin: true
   },
 
-  // Blue horizontal reference lines
+  // Blue horizontal reference lines + March Madness / Combine event lines
   shapes: [14, 30, 60].map(rank => ({
     type: 'line',
     xref: 'paper',
@@ -265,7 +277,7 @@ const layout = {
       dash: 'dash',
       width: 1.5
     }
-  })),
+  })).concat(eventShapes),
 
   // Vertical upward arrows at right end of each line
   annotations: [
