@@ -46,13 +46,22 @@ category: Interactive
     seasonSelect.add(new Option(season, season));
   });
 
-  seasonSelect.value = seasons.includes('2024-2025')
-    ? '2024-2025' : seasons[seasons.length - 1];
+  // Default to the most recent season (e.g. 2026-27)
+  seasonSelect.value = seasons[seasons.length - 1];
+
+  // Top-ranked player on the most recent board date of a season
+  function topPlayer(seasonData) {
+    const latestDate = seasonData.reduce(
+      (max, d) => d.boardDate > max ? d.boardDate : max, '');
+    const latest = seasonData.filter(d => d.boardDate === latestDate);
+    latest.sort((a, b) => a.rank - b.rank);
+    return latest.length ? latest[0].fullName : undefined;
+  }
 
   function updatePlayers() {
+    const seasonData = boards.filter(d => d.season === seasonSelect.value);
     const players = [...new Set(
-      boards.filter(d => d.season === seasonSelect.value)
-            .map(d => d.fullName)
+      seasonData.map(d => d.fullName)
     )].sort();
 
     const previous = playerSelect.value;
@@ -64,9 +73,7 @@ category: Interactive
 
     playerSelect.value = players.includes(previous)
       ? previous
-      : players.includes('Cedric Coward')
-        ? 'Cedric Coward'
-        : players[0];
+      : (topPlayer(seasonData) || players[0]);
 
     drawPlot();
   }
