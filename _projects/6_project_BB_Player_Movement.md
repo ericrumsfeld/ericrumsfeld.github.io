@@ -19,6 +19,10 @@ category: Interactive
     <label for="season">Season</label>
     <select id="season" style="width:150px;"></select>
   </div>
+  <div>
+    <label for="source">Highlight Article</label>
+    <select id="source" style="width:180px;"></select>
+  </div>
 </div>
 
 <div id="movement-plot" style="width:100%; min-height:550px;"></div>
@@ -39,6 +43,7 @@ category: Interactive
 
   const playerSelect = document.getElementById('player');
   const seasonSelect = document.getElementById('season');
+  const sourceSelect = document.getElementById('source');
 
   const seasons = [...new Set(boards.map(d => d.season))].sort();
 
@@ -56,6 +61,24 @@ category: Interactive
     const latest = seasonData.filter(d => d.boardDate === latestDate);
     latest.sort((a, b) => a.rank - b.rank);
     return latest.length ? latest[0].fullName : undefined;
+  }
+
+  // List the article sources available in the selected season.
+  // Keeps the current choice if that season has it, otherwise "None".
+  function updateSources() {
+    const sources = [...new Set(
+      boards.filter(d => d.season === seasonSelect.value)
+            .map(d => d.source)
+    )].sort();
+
+    const previous = sourceSelect.value;
+    sourceSelect.replaceChildren(new Option('None', ''));
+
+    sources.forEach(source => {
+      sourceSelect.add(new Option(source, source));
+    });
+
+    sourceSelect.value = sources.includes(previous) ? previous : '';
   }
 
   function updatePlayers() {
@@ -109,6 +132,12 @@ category: Interactive
       };
     });
 
+    const hovertemplate =
+      '<b>' + player.replaceAll('&', '&amp;').replaceAll('<', '&lt;') + '</b><br>' +
+      'Source: %{customdata[0]}<br>' +
+      'Date: %{x}<br>' +
+      'Rank: %{y}<extra></extra>';
+
     // Foreground: selected player
     traces.push({
       x: playerData.map(d => d.boardDate),
@@ -119,12 +148,24 @@ category: Interactive
       name: player,
       line: {color: '#b91c1c', width: 2.5},
       marker: {color: '#b91c1c', size: 8},
-      hovertemplate:
-        '<b>' + player.replaceAll('&', '&amp;').replaceAll('<', '&lt;') + '</b><br>' +
-        'Source: %{customdata[0]}<br>' +
-        'Date: %{x}<br>' +
-        'Rank: %{y}<extra></extra>'
+      hovertemplate: hovertemplate
     });
+
+    // Highlighted article: gold dots drawn over the player's red dots
+    const highlighted = playerData.filter(d => d.source === sourceSelect.value);
+
+    if (highlighted.length) {
+      traces.push({
+        x: highlighted.map(d => d.boardDate),
+        y: highlighted.map(d => d.rank),
+        customdata: highlighted.map(d => [d.source]),
+        type: 'scatter',
+        mode: 'markers',
+        name: sourceSelect.value,
+        marker: {color: '#ffd700', size: 8},
+        hovertemplate: hovertemplate
+      });
+    }
 
 
 // Keys must match the "season" values in boards.json (e.g. '2024-25')
@@ -335,9 +376,14 @@ ay: 20,
 });
   }
 
-  seasonSelect.addEventListener('change', updatePlayers);
+  seasonSelect.addEventListener('change', () => {
+    updateSources();
+    updatePlayers();
+  });
   playerSelect.addEventListener('change', drawPlot);
+  sourceSelect.addEventListener('change', drawPlot);
 
+  updateSources();
   updatePlayers();
 })();
 </script>
