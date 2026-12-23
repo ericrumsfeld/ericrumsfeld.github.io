@@ -1,6 +1,6 @@
 <!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> NBA Draft Player Movement Tracker | Eric Rumsfeld </title> <meta name="author" content="Eric Rumsfeld "> <meta name="description" content="Interactive visualization of NBA Draft prospect rankings across multiple seasons."> <meta name="keywords" content="data science, sports analytics"> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <link rel="stylesheet" href="/assets/css/bootstrap.min.css?v=a4b3f509e79c54a512b890d73235ef04"> <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mdbootstrap@4.20.0/css/mdb.min.css" integrity="sha256-jpjYvU3G3N6nrrBwXJoVEYI/0zw8htfFnhT9ljN3JJw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="/assets/css/academicons.min.css?v=f0b7046b84e425c55f3463ac249818f5"> <link defer rel="stylesheet" href="/assets/css/scholar-icons.css?v=62b2ac103a88034e6882a5be5f3e2772"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="stylesheet" href="/assets/css/main.css?v=d41d8cd98f00b204e9800998ecf8427e"> <link rel="canonical" href="https://ericrumsfeld.github.io/projects/6_project_BB_Player_Movement/"> <script src="/assets/js/theme.js?v=5fea5159b787642c1bbc1f334d60f883"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="fixed-top-nav "> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> <span class="font-weight-bold">Eric Rumsfeld</span> </a> <button class="navbar-toggler collapsed ml-auto" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse text-right" id="navbarNav"> <ul class="navbar-nav ml-auto flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">Home </a> </li> <li class="nav-item active"> <a class="nav-link" href="/projects/">Projects <span class="sr-only">(current)</span> </a> </li> <li class="nav-item "> <a class="nav-link" href="/blog/">Articles </a> </li> <li class="nav-item "> <a class="nav-link" href="/resume/">Resume </a> </li> <li class="nav-item "> <a class="nav-link" href="/about-me/">About Me </a> </li> <li class="nav-item"> <button id="search-toggle" title="Search" onclick="openSearchModal()"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" title="Change theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">NBA Draft Player Movement Tracker</h1> <p class="post-description">Interactive visualization of NBA Draft prospect rankings across multiple seasons.</p> </header> <article> <script src="https://cdn.plot.ly/plotly-3.3.0.min.js"></script> <div style="display:flex; gap:20px; flex-wrap:wrap; margin-bottom:20px;"> <div> <label for="player">Player</label> <select id="player" style="width:230px;"></select> </div> <div> <label for="season">Season</label> <select id="season" style="width:150px;"></select> </div> <div> <label for="source">Highlight Article</label> <select id="source" style="width:180px;"></select> </div> </div> <div id="movement-plot" style="width:100%; min-height:550px;"></div> <script>
+  </script> </head> <body class="fixed-top-nav "> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> <span class="font-weight-bold">Eric Rumsfeld</span> </a> <button class="navbar-toggler collapsed ml-auto" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse text-right" id="navbarNav"> <ul class="navbar-nav ml-auto flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">Home </a> </li> <li class="nav-item active"> <a class="nav-link" href="/projects/">Projects <span class="sr-only">(current)</span> </a> </li> <li class="nav-item "> <a class="nav-link" href="/blog/">Articles </a> </li> <li class="nav-item "> <a class="nav-link" href="/resume/">Resume </a> </li> <li class="nav-item "> <a class="nav-link" href="/about-me/">About Me </a> </li> <li class="nav-item"> <button id="search-toggle" title="Search" onclick="openSearchModal()"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" title="Change theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">NBA Draft Player Movement Tracker</h1> <p class="post-description">Interactive visualization of NBA Draft prospect rankings across multiple seasons.</p> </header> <article> <script src="https://cdn.plot.ly/plotly-3.3.0.min.js"></script> <div style="display:flex; gap:20px; flex-wrap:wrap; margin-bottom:20px;"> <div> <label for="player">Player</label> <select id="player" style="width:230px;"></select> </div> <div> <label for="season">Season</label> <select id="season" style="width:150px;"></select> </div> <div> <label for="source">Highlight Article</label> <select id="source" style="width:180px;"></select> </div> </div> <style>#movement-plot{width:100%;min-height:550px}@media(min-width:768px){#movement-plot{--plot-width:max(100%,min(125%,100vw - 60px));width:var(--plot-width);margin-left:calc((100% - var( -  - plot - width)) / 2);min-height:688px}}</style> <div id="movement-plot"></div> <script>
 (async function () {
   const response = await fetch(
   "/assets/json/boards.json"
@@ -74,7 +74,12 @@
     drawPlot();
   }
 
+  // Text, lines and dots are drawn at 125% on larger screens, 100% on phones
+  const largeScreen = window.matchMedia('(min-width: 768px)');
+
   function drawPlot() {
+    const scale = largeScreen.matches ? 1.25 : 1;
+
     const season = seasonSelect.value;
     const player = playerSelect.value;
 
@@ -98,8 +103,8 @@
         y: rows.map(d => d.rank),
         type: 'scatter',
         mode: 'lines+markers',
-        line: {color: 'rgba(150,150,150,0.18)', width: 1},
-        marker: {color: 'rgba(150,150,150,0.18)', size: 3},
+        line: {color: 'rgba(150,150,150,0.18)', width: 1 * scale},
+        marker: {color: 'rgba(150,150,150,0.18)', size: 3 * scale},
         hoverinfo: 'skip',
         showlegend: false
       };
@@ -119,8 +124,8 @@
       type: 'scatter',
       mode: 'lines+markers',
       name: player,
-      line: {color: '#b91c1c', width: 2.5},
-      marker: {color: '#b91c1c', size: 8},
+      line: {color: '#b91c1c', width: 2.5 * scale},
+      marker: {color: '#b91c1c', size: 8 * scale},
       hovertemplate: hovertemplate
     });
 
@@ -135,7 +140,7 @@
         type: 'scatter',
         mode: 'markers',
         name: sourceSelect.value,
-        marker: {color: '#ffd700', size: 8},
+        marker: {color: '#ffd700', size: 8 * scale},
         hovertemplate: hovertemplate
       });
     }
@@ -189,7 +194,7 @@ const eventShapes = (selectedEvents ? [
     y1: 1,
     line: {
       color: '#fb5607',
-      width: 2,
+      width: 2 * scale,
       dash: 'dash'
     }
   },
@@ -203,7 +208,7 @@ const eventShapes = (selectedEvents ? [
     y1: 1,
     line: {
       color: '#fb5607',
-      width: 2,
+      width: 2 * scale,
       dash: 'dash'
     }
   },
@@ -219,7 +224,7 @@ const eventShapes = (selectedEvents ? [
     y1: 1,
     line: {
       color: '#006644',
-      width: 2,
+      width: 2 * scale,
       dash: 'dash'
     }
   },
@@ -233,7 +238,7 @@ const eventShapes = (selectedEvents ? [
     y1: 1,
     line: {
       color: '#006644',
-      width: 2,
+      width: 2 * scale,
       dash: 'dash'
     }
   }
@@ -248,7 +253,7 @@ const layout = {
     x: 0.5,
     xanchor: 'center',
     font: {
-      size: 20,
+      size: 20 * scale,
       color: '#333333'
     }
   },
@@ -257,11 +262,11 @@ const layout = {
   xaxis: {
     title: {
       text: 'Article Date',
-      font: { size: 15, color: '#333333' },
-      standoff: 15
+      font: { size: 15 * scale, color: '#333333' },
+      standoff: 15 * scale
     },
     type: 'date',
-    tickfont: { size: 12, color: '#333333' },
+    tickfont: { size: 12 * scale, color: '#333333' },
     automargin: true
   },
 
@@ -269,11 +274,11 @@ const layout = {
   yaxis: {
     title: {
       text: 'Big Board Rank',
-      font: { size: 15, color: '#333333' },
-      standoff: 15
+      font: { size: 15 * scale, color: '#333333' },
+      standoff: 15 * scale
     },
     range: [105, 0],
-    tickfont: { size: 12, color: '#333333' },
+    tickfont: { size: 12 * scale, color: '#333333' },
     automargin: true
   },
 
@@ -289,35 +294,36 @@ const layout = {
     line: {
       color: '#38bdf8',
       dash: 'dash',
-      width: 1.5
+      width: 1.5 * scale
     }
   })).concat(eventShapes),
 
-  // Vertical upward arrows at right end of each line
+  // Upward arrows that start at the right end of each dashed line
   annotations: [
     { rank: 14, label: 'Lottery' },
     { rank: 30, label: '1st Round' },
     { rank: 60, label: '2nd Round' }
   ].map(item => ({
     xref: 'paper',
-    x: 1.015,
+    x: 1,
     yref: 'y',
     y: item.rank,
-ax: 0,
-ay: 20,
+
+    // Shift up by the arrow's length so its tail (not its head) sits on the line
+    ax: 0,
+    ay: 20 * scale,
+    yshift: 20 * scale,
 
     text: item.label,
     showarrow: true,
 
-    // Tail sits below the arrowhead
-
     arrowhead: 2,
     arrowsize: 1,
-    arrowwidth: 1.5,
+    arrowwidth: 1.5 * scale,
     arrowcolor: '#38bdf8',
 
     font: {
-      size: 11,
+      size: 11 * scale,
       color: '#555555'
     },
 
@@ -329,14 +335,25 @@ ay: 20,
 
   // Give labels and arrows enough space
   margin: {
-    l: 100,
-    r: 125,
-    t: 95,
-    b: 100
+    l: 100 * scale,
+    r: 100 * scale,
+    t: 95 * scale,
+    b: 100 * scale
   },
 
   hovermode: 'closest',
+  hoverlabel: { font: { size: 13 * scale } },
+
+  // Legend above the plot, aligned to its right edge
   showlegend: true,
+  legend: {
+    orientation: 'h',
+    x: 1,
+    xanchor: 'right',
+    y: 1.01,
+    yanchor: 'bottom',
+    font: { size: 12 * scale }
+  },
   paper_bgcolor: '#ffffff',
   plot_bgcolor: '#ffffff'
 };
@@ -355,6 +372,7 @@ ay: 20,
   });
   playerSelect.addEventListener('change', drawPlot);
   sourceSelect.addEventListener('change', drawPlot);
+  largeScreen.addEventListener('change', drawPlot);
 
   updateSources();
   updatePlayers();
