@@ -2,9 +2,10 @@
     initTheme();
   </script> </head> <body class="fixed-top-nav "> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> <span class="font-weight-bold">Eric Rumsfeld</span> </a> <button class="navbar-toggler collapsed ml-auto" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse text-right" id="navbarNav"> <ul class="navbar-nav ml-auto flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">Home </a> </li> <li class="nav-item active"> <a class="nav-link" href="/projects/">Projects <span class="sr-only">(current)</span> </a> </li> <li class="nav-item "> <a class="nav-link" href="/blog/">Articles </a> </li> <li class="nav-item "> <a class="nav-link" href="/resume/">Resume </a> </li> <li class="nav-item "> <a class="nav-link" href="/about-me/">About Me </a> </li> <li class="nav-item"> <button id="search-toggle" title="Search" onclick="openSearchModal()"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" title="Change theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">NBA Draft Player Movement Tracker</h1> <p class="post-description">Interactive visualization of NBA Draft prospect rankings across multiple seasons.</p> </header> <article> <script src="https://cdn.plot.ly/plotly-3.3.0.min.js"></script> <div style="display:flex; gap:20px; flex-wrap:wrap; margin-bottom:20px;"> <div> <label for="player">Player</label> <select id="player" style="width:230px;"></select> </div> <div> <label for="season">Season</label> <select id="season" style="width:150px;"></select> </div> <div> <label for="source">Highlight Article</label> <select id="source" style="width:180px;"></select> </div> </div> <style>#movement-plot{width:100%;min-height:550px}#movement-plot-wrap{display:flex;justify-content:center}@media(min-width:768px){#movement-plot{flex-shrink:0;width:max(100%,min(125%,100vw - 60px));min-height:688px}}</style> <div id="movement-plot-wrap"><div id="movement-plot"></div></div> <script>
 (async function () {
-  const response = await fetch(
-  "/assets/json/boards.json"
-);
+  const [response, draftResponse] = await Promise.all([
+    fetch("/assets/json/boards.json"),
+    fetch("/assets/json/drafts.json").catch(() => null)
+  ]);
 
   if (!response.ok) {
     document.getElementById('movement-plot').textContent =
@@ -13,6 +14,17 @@
   }
 
   const boards = await response.json();
+
+  // Draft results. If they can't be loaded, the page still works without them.
+  const drafts = draftResponse && draftResponse.ok
+    ? await draftResponse.json().catch(() => []) : [];
+
+  // Match names ignoring accents, e.g. "Nolan Traoré" = "Nolan Traore"
+  const nameKey = name =>
+    name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+  const escapeHtml = text =>
+    text.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 
   const playerSelect = document.getElementById('player');
   const seasonSelect = document.getElementById('season');
@@ -111,7 +123,7 @@
     });
 
     const hovertemplate =
-      '<b>' + player.replaceAll('&', '&amp;').replaceAll('<', '&lt;') + '</b><br>' +
+      '<b>' + escapeHtml(player) + '</b><br>' +
       'Source: %{customdata[0]}<br>' +
       'Date: %{x}<br>' +
       'Rank: %{y}<extra></extra>';
@@ -144,6 +156,35 @@
         hovertemplate: hovertemplate
       });
     }
+
+    // NBA Draft result: dark blue dot in the "Draft" column at the right edge.
+    // The column only appears for seasons that have draft results.
+    const seasonDraft = drafts.filter(d => d.season === season);
+    const hasDraft = seasonDraft.length > 0;
+    const draftPick = seasonDraft.find(
+      d => nameKey(d.fullName) === nameKey(player));
+
+    if (draftPick) {
+      traces.push({
+        x: [0],
+        y: [draftPick.pick],
+        xaxis: 'x2',
+        yaxis: 'y',
+        type: 'scatter',
+        mode: 'markers',
+        name: 'Draft Pick: ' + draftPick.pick,
+        marker: {color: '#1e3a8a', size: 11 * scale},
+        cliponaxis: false,
+        hovertemplate:
+          '<b>' + escapeHtml(player) + '</b><br>' +
+          draftPick.year + ' NBA Draft<br>' +
+          'Pick: ' + draftPick.pick + '<br>' +
+          'Team: ' + escapeHtml(draftPick.team) + '<extra></extra>'
+      });
+    }
+
+    // Right end of the date axis, leaving room for the Draft column
+    const datesEnd = !hasDraft ? 1 : (largeScreen.matches ? 0.94 : 0.8);
 
 
 // Keys must match the "season" values in boards.json (e.g. '2024-25')
@@ -266,9 +307,27 @@ const layout = {
       standoff: 15 * scale
     },
     type: 'date',
+    domain: [0, datesEnd],
     tickfont: { size: 12 * scale, color: '#333333' },
     automargin: true
   },
+
+  // Draft column
+  ...(hasDraft && {
+    xaxis2: {
+      domain: [datesEnd, 1],
+      anchor: 'y',
+      range: [-1, 1],
+      fixedrange: true,
+      showgrid: false,
+      zeroline: false,
+      showticklabels: window.innerWidth >= 1200, // would overlap the dates on narrower screens
+      tickvals: [0],
+      ticktext: ['Draft'],
+      tickangle: 0,
+      tickfont: { size: 12 * scale, color: '#1e3a8a' }
+    }
+  }),
 
   // Y-axis
   yaxis: {
@@ -337,7 +396,7 @@ const layout = {
   margin: {
     l: 100 * scale,
     r: 100 * scale,
-    t: 95 * scale,
+    t: largeScreen.matches ? 95 * scale : 130, // phones stack the legend in rows
     b: 100 * scale
   },
 
