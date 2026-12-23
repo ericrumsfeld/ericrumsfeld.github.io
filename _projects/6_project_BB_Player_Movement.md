@@ -25,7 +25,21 @@ category: Interactive
   </div>
 </div>
 
-<div id="movement-plot" style="width:100%; min-height:550px;"></div>
+<style>
+  #movement-plot { width: 100%; min-height: 550px; }
+
+  /* Larger screens: 125% of the content column, centered, never wider than the screen */
+  @media (min-width: 768px) {
+    #movement-plot {
+      --plot-width: max(100%, min(125%, 100vw - 60px));
+      width: var(--plot-width);
+      margin-left: calc((100% - var(--plot-width)) / 2);
+      min-height: 688px;
+    }
+  }
+</style>
+
+<div id="movement-plot"></div>
 
 <script>
 (async function () {
@@ -101,7 +115,12 @@ category: Interactive
     drawPlot();
   }
 
+  // Text, lines and dots are drawn at 125% on larger screens, 100% on phones
+  const largeScreen = window.matchMedia('(min-width: 768px)');
+
   function drawPlot() {
+    const scale = largeScreen.matches ? 1.25 : 1;
+
     const season = seasonSelect.value;
     const player = playerSelect.value;
 
@@ -125,8 +144,8 @@ category: Interactive
         y: rows.map(d => d.rank),
         type: 'scatter',
         mode: 'lines+markers',
-        line: {color: 'rgba(150,150,150,0.18)', width: 1},
-        marker: {color: 'rgba(150,150,150,0.18)', size: 3},
+        line: {color: 'rgba(150,150,150,0.18)', width: 1 * scale},
+        marker: {color: 'rgba(150,150,150,0.18)', size: 3 * scale},
         hoverinfo: 'skip',
         showlegend: false
       };
@@ -146,8 +165,8 @@ category: Interactive
       type: 'scatter',
       mode: 'lines+markers',
       name: player,
-      line: {color: '#b91c1c', width: 2.5},
-      marker: {color: '#b91c1c', size: 8},
+      line: {color: '#b91c1c', width: 2.5 * scale},
+      marker: {color: '#b91c1c', size: 8 * scale},
       hovertemplate: hovertemplate
     });
 
@@ -162,7 +181,7 @@ category: Interactive
         type: 'scatter',
         mode: 'markers',
         name: sourceSelect.value,
-        marker: {color: '#ffd700', size: 8},
+        marker: {color: '#ffd700', size: 8 * scale},
         hovertemplate: hovertemplate
       });
     }
@@ -216,7 +235,7 @@ const eventShapes = (selectedEvents ? [
     y1: 1,
     line: {
       color: '#fb5607',
-      width: 2,
+      width: 2 * scale,
       dash: 'dash'
     }
   },
@@ -230,7 +249,7 @@ const eventShapes = (selectedEvents ? [
     y1: 1,
     line: {
       color: '#fb5607',
-      width: 2,
+      width: 2 * scale,
       dash: 'dash'
     }
   },
@@ -246,7 +265,7 @@ const eventShapes = (selectedEvents ? [
     y1: 1,
     line: {
       color: '#006644',
-      width: 2,
+      width: 2 * scale,
       dash: 'dash'
     }
   },
@@ -260,7 +279,7 @@ const eventShapes = (selectedEvents ? [
     y1: 1,
     line: {
       color: '#006644',
-      width: 2,
+      width: 2 * scale,
       dash: 'dash'
     }
   }
@@ -275,7 +294,7 @@ const layout = {
     x: 0.5,
     xanchor: 'center',
     font: {
-      size: 20,
+      size: 20 * scale,
       color: '#333333'
     }
   },
@@ -284,11 +303,11 @@ const layout = {
   xaxis: {
     title: {
       text: 'Article Date',
-      font: { size: 15, color: '#333333' },
-      standoff: 15
+      font: { size: 15 * scale, color: '#333333' },
+      standoff: 15 * scale
     },
     type: 'date',
-    tickfont: { size: 12, color: '#333333' },
+    tickfont: { size: 12 * scale, color: '#333333' },
     automargin: true
   },
 
@@ -296,11 +315,11 @@ const layout = {
   yaxis: {
     title: {
       text: 'Big Board Rank',
-      font: { size: 15, color: '#333333' },
-      standoff: 15
+      font: { size: 15 * scale, color: '#333333' },
+      standoff: 15 * scale
     },
     range: [105, 0],
-    tickfont: { size: 12, color: '#333333' },
+    tickfont: { size: 12 * scale, color: '#333333' },
     automargin: true
   },
 
@@ -316,35 +335,36 @@ const layout = {
     line: {
       color: '#38bdf8',
       dash: 'dash',
-      width: 1.5
+      width: 1.5 * scale
     }
   })).concat(eventShapes),
 
-  // Vertical upward arrows at right end of each line
+  // Upward arrows that start at the right end of each dashed line
   annotations: [
     { rank: 14, label: 'Lottery' },
     { rank: 30, label: '1st Round' },
     { rank: 60, label: '2nd Round' }
   ].map(item => ({
     xref: 'paper',
-    x: 1.015,
+    x: 1,
     yref: 'y',
     y: item.rank,
-ax: 0,
-ay: 20,
+
+    // Shift up by the arrow's length so its tail (not its head) sits on the line
+    ax: 0,
+    ay: 20 * scale,
+    yshift: 20 * scale,
 
     text: item.label,
     showarrow: true,
 
-    // Tail sits below the arrowhead
-
     arrowhead: 2,
     arrowsize: 1,
-    arrowwidth: 1.5,
+    arrowwidth: 1.5 * scale,
     arrowcolor: '#38bdf8',
 
     font: {
-      size: 11,
+      size: 11 * scale,
       color: '#555555'
     },
 
@@ -356,14 +376,25 @@ ay: 20,
 
   // Give labels and arrows enough space
   margin: {
-    l: 100,
-    r: 125,
-    t: 95,
-    b: 100
+    l: 100 * scale,
+    r: 100 * scale,
+    t: 95 * scale,
+    b: 100 * scale
   },
 
   hovermode: 'closest',
+  hoverlabel: { font: { size: 13 * scale } },
+
+  // Legend above the plot, aligned to its right edge
   showlegend: true,
+  legend: {
+    orientation: 'h',
+    x: 1,
+    xanchor: 'right',
+    y: 1.01,
+    yanchor: 'bottom',
+    font: { size: 12 * scale }
+  },
   paper_bgcolor: '#ffffff',
   plot_bgcolor: '#ffffff'
 };
@@ -382,6 +413,7 @@ ay: 20,
   });
   playerSelect.addEventListener('change', drawPlot);
   sourceSelect.addEventListener('change', drawPlot);
+  largeScreen.addEventListener('change', drawPlot);
 
   updateSources();
   updatePlayers();
