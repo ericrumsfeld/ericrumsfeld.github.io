@@ -46,9 +46,10 @@ category: Interactive
 
 <script>
 (async function () {
-  const response = await fetch(
-  "{{ '/assets/json/boards.json' | relative_url }}"
-);
+  const [response, draftResponse] = await Promise.all([
+    fetch("{{ '/assets/json/boards.json' | relative_url }}"),
+    fetch("{{ '/assets/json/drafts.json' | relative_url }}").catch(() => null)
+  ]);
 
   if (!response.ok) {
     document.getElementById('movement-plot').textContent =
@@ -57,6 +58,17 @@ category: Interactive
   }
 
   const boards = await response.json();
+
+  // Draft results. If they can't be loaded, the page still works without them.
+  const drafts = draftResponse && draftResponse.ok
+    ? await draftResponse.json().catch(() => []) : [];
+
+  // Match names ignoring accents, e.g. "Nolan Traoré" = "Nolan Traore"
+  const nameKey = name =>
+    name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+  const escapeHtml = text =>
+    text.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 
   const playerSelect = document.getElementById('player');
   const seasonSelect = document.getElementById('season');
@@ -155,7 +167,7 @@ category: Interactive
     });
 
     const hovertemplate =
-      '<b>' + player.replaceAll('&', '&amp;').replaceAll('<', '&lt;') + '</b><br>' +
+      '<b>' + escapeHtml(player) + '</b><br>' +
       'Source: %{customdata[0]}<br>' +
       'Date: %{x}<br>' +
       'Rank: %{y}<extra></extra>';
@@ -188,6 +200,35 @@ category: Interactive
         hovertemplate: hovertemplate
       });
     }
+
+    // NBA Draft result: dark blue dot in the "Draft" column at the right edge.
+    // The column only appears for seasons that have draft results.
+    const seasonDraft = drafts.filter(d => d.season === season);
+    const hasDraft = seasonDraft.length > 0;
+    const draftPick = seasonDraft.find(
+      d => nameKey(d.fullName) === nameKey(player));
+
+    if (draftPick) {
+      traces.push({
+        x: [0],
+        y: [draftPick.pick],
+        xaxis: 'x2',
+        yaxis: 'y',
+        type: 'scatter',
+        mode: 'markers',
+        name: 'Draft Pick: ' + draftPick.pick,
+        marker: {color: '#1e3a8a', size: 11 * scale},
+        cliponaxis: false,
+        hovertemplate:
+          '<b>' + escapeHtml(player) + '</b><br>' +
+          draftPick.year + ' NBA Draft<br>' +
+          'Pick: ' + draftPick.pick + '<br>' +
+          'Team: ' + escapeHtml(draftPick.team) + '<extra></extra>'
+      });
+    }
+
+    // Right end of the date axis, leaving room for the Draft column
+    const datesEnd = !hasDraft ? 1 : (largeScreen.matches ? 0.94 : 0.8);
 
 
 // Keys must match the "season" values in boards.json (e.g. '2024-25')
@@ -310,9 +351,27 @@ const layout = {
       standoff: 15 * scale
     },
     type: 'date',
+    domain: [0, datesEnd],
     tickfont: { size: 12 * scale, color: '#333333' },
     automargin: true
   },
+
+  // Draft column
+  ...(hasDraft && {
+    xaxis2: {
+      domain: [datesEnd, 1],
+      anchor: 'y',
+      range: [-1, 1],
+      fixedrange: true,
+      showgrid: false,
+      zeroline: false,
+      showticklabels: window.innerWidth >= 1200, // would overlap the dates on narrower screens
+      tickvals: [0],
+      ticktext: ['Draft'],
+      tickangle: 0,
+      tickfont: { size: 12 * scale, color: '#1e3a8a' }
+    }
+  }),
 
   // Y-axis
   yaxis: {
@@ -381,7 +440,7 @@ const layout = {
   margin: {
     l: 100 * scale,
     r: 100 * scale,
-    t: 95 * scale,
+    t: largeScreen.matches ? 95 * scale : 130, // phones stack the legend in rows
     b: 100 * scale
   },
 
