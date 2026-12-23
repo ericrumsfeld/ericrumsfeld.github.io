@@ -28,18 +28,21 @@ category: Interactive
 <style>
   #movement-plot { width: 100%; min-height: 550px; }
 
-  /* Larger screens: 125% of the content column, centered, never wider than the screen */
+  /* Centers the plot even when it is wider than the content column */
+  #movement-plot-wrap { display: flex; justify-content: center; }
+
+  /* Larger screens: 125% of the content column, never wider than the screen.
+     Avoid var() inside calc() here: the site's CSS minifier breaks it. */
   @media (min-width: 768px) {
     #movement-plot {
-      --plot-width: max(100%, min(125%, 100vw - 60px));
-      width: var(--plot-width);
-      margin-left: calc((100% - var(--plot-width)) / 2);
+      flex-shrink: 0;
+      width: max(100%, min(125%, 100vw - 60px));
       min-height: 688px;
     }
   }
 </style>
 
-<div id="movement-plot"></div>
+<div id="movement-plot-wrap"><div id="movement-plot"></div></div>
 
 <script>
 (async function () {
