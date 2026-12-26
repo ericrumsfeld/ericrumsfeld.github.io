@@ -26,7 +26,7 @@ category: Interactive
 </div>
 
 <style>
-  #movement-plot { width: 100%; min-height: 550px; }
+  #movement-plot { width: 100%; min-height: 590px; }
 
   /* Centers the plot even when it is wider than the content column */
   #movement-plot-wrap { display: flex; justify-content: center; }
@@ -133,8 +133,29 @@ category: Interactive
   // Text, lines and dots are drawn at 125% on larger screens, 100% on phones
   const largeScreen = window.matchMedia('(min-width: 768px)');
 
+  // Wide enough for the event labels and legend to share one row above the plot
+  const wideScreen = window.matchMedia('(min-width: 1400px)');
+
+  // Every color on the plot
+  const COLORS = {
+    player: '#d93d59',      // rose red: selected player
+    highlight: '#edae49',   // marigold: highlighted article
+    draft: '#003d5b',       // deep navy: draft pick
+    march: '#7b4fa3',       // violet: March Madness
+    combine: '#00897b',     // sea teal: NBA Combine
+    rounds: '#7ba7c7',      // soft steel blue: Lottery / round lines
+    others: 'rgba(112,138,160,0.17)', // misty slate: all other players
+    title: '#1f2f3d',
+    text: '#4a5b6a',
+    grid: '#e4ebf1',
+    axis: '#9fb0be',
+    plotBackground: '#f9fbfc',
+    pageBackground: '#ffffff'
+  };
+
   function drawPlot() {
     const scale = largeScreen.matches ? 1.25 : 1;
+    const wide = wideScreen.matches;
 
     const season = seasonSelect.value;
     const player = playerSelect.value;
@@ -159,8 +180,8 @@ category: Interactive
         y: rows.map(d => d.rank),
         type: 'scatter',
         mode: 'lines+markers',
-        line: {color: 'rgba(150,150,150,0.18)', width: 1 * scale},
-        marker: {color: 'rgba(150,150,150,0.18)', size: 3 * scale},
+        line: {color: COLORS.others, width: 1 * scale},
+        marker: {color: COLORS.others, size: 3 * scale},
         hoverinfo: 'skip',
         showlegend: false
       };
@@ -180,8 +201,8 @@ category: Interactive
       type: 'scatter',
       mode: 'lines+markers',
       name: player,
-      line: {color: '#b91c1c', width: 2.5 * scale},
-      marker: {color: '#b91c1c', size: 8 * scale},
+      line: {color: COLORS.player, width: 2.5 * scale},
+      marker: {color: COLORS.player, size: 8 * scale, line: {color: COLORS.pageBackground, width: 1 * scale}},
       hovertemplate: hovertemplate
     });
 
@@ -196,7 +217,7 @@ category: Interactive
         type: 'scatter',
         mode: 'markers',
         name: sourceSelect.value,
-        marker: {color: '#ffd700', size: 8 * scale},
+        marker: {color: COLORS.highlight, size: 8 * scale, line: {color: COLORS.pageBackground, width: 1 * scale}},
         hovertemplate: hovertemplate
       });
     }
@@ -217,7 +238,7 @@ category: Interactive
         type: 'scatter',
         mode: 'markers',
         name: 'Draft Pick: ' + draftPick.pick,
-        marker: {color: '#1e3a8a', size: 11 * scale},
+        marker: {color: COLORS.draft, size: 11 * scale, line: {color: COLORS.pageBackground, width: 1 * scale}},
         cliponaxis: false,
         hovertemplate:
           '<b>' + escapeHtml(player) + '</b><br>' +
@@ -278,7 +299,7 @@ const eventShapes = (selectedEvents ? [
     y0: 0,
     y1: 1,
     line: {
-      color: '#fb5607',
+      color: COLORS.march,
       width: 2 * scale,
       dash: 'dash'
     }
@@ -292,7 +313,7 @@ const eventShapes = (selectedEvents ? [
     y0: 0,
     y1: 1,
     line: {
-      color: '#fb5607',
+      color: COLORS.march,
       width: 2 * scale,
       dash: 'dash'
     }
@@ -308,7 +329,7 @@ const eventShapes = (selectedEvents ? [
     y0: 0,
     y1: 1,
     line: {
-      color: '#006644',
+      color: COLORS.combine,
       width: 2 * scale,
       dash: 'dash'
     }
@@ -322,7 +343,7 @@ const eventShapes = (selectedEvents ? [
     y0: 0,
     y1: 1,
     line: {
-      color: '#006644',
+      color: COLORS.combine,
       width: 2 * scale,
       dash: 'dash'
     }
@@ -331,6 +352,54 @@ const eventShapes = (selectedEvents ? [
 
 
     
+// Date range from the boards alone, with a little padding. Set explicitly because
+// the event names would otherwise stretch the axis on small screens.
+const firstBoardDate = seasonData.reduce(
+  (min, d) => d.boardDate < min ? d.boardDate : min, lastBoardDate);
+const datePadding =
+  Math.max((Date.parse(lastBoardDate) - Date.parse(firstBoardDate)) * 0.055, 864e5);
+const dateRange = [
+  new Date(Date.parse(firstBoardDate) - datePadding).toISOString(),
+  new Date(Date.parse(lastBoardDate) + datePadding).toISOString()
+];
+
+// Event names above the plot, centered over their pair of dashed lines
+const labelRow = 18 * scale;
+
+const eventLabels = (selectedEvents ? [
+  { text: 'March Madness', color: COLORS.march, row: 0, nudge: -8,
+    start: selectedEvents.marchStart, end: selectedEvents.marchEnd },
+  // Raised one row on narrower screens so the two names don't collide
+  { text: 'NBA Combine', color: COLORS.combine, row: wide ? 0 : 1, nudge: 8,
+    start: selectedEvents.combineStart, end: selectedEvents.combineEnd }
+] : []).filter(event => event.start && event.start <= lastBoardDate)
+  .map(event => {
+    const middle = (Date.parse(event.start) + Date.parse(event.end)) / 2;
+    return {
+      xref: 'x',
+      // If only the first line is showing so far, sit above that line
+      x: event.end <= lastBoardDate
+        ? new Date(middle).toISOString().slice(0, 10) : event.start,
+      xshift: wide ? event.nudge : 0, // small gap when side by side
+      yref: 'paper',
+      y: 1,
+      yanchor: 'bottom',
+      yshift: (wide ? 8 : 3) * scale + event.row * labelRow,
+      text: '<b>' + event.text + '</b>',
+      showarrow: false,
+      font: { size: 12 * scale, color: event.color }
+    };
+  });
+
+// Space above the plot: title, then legend, then event names.
+// On wide screens the legend and event names share a row.
+const titleTop = wide ? 45 : (largeScreen.matches ? 25 : 12);
+const marginTop = wide ? 119 : (largeScreen.matches ? 168 : 160);
+const marginBottom = 100 * scale;
+const plotHeight =
+  (largeScreen.matches ? 688 : 590) - marginTop - marginBottom;
+const legendY = 1 + (wide ? 3 : 2 * labelRow + 6) / plotHeight;
+
 const layout = {
   // Dynamic plot title
   title: {
@@ -339,20 +408,26 @@ const layout = {
     xanchor: 'center',
     font: {
       size: 20 * scale,
-      color: '#333333'
-    }
+      color: COLORS.title
+    },
+    yref: 'container',
+    y: 1,
+    yanchor: 'top',
+    pad: { t: titleTop }
   },
 
   // X-axis
   xaxis: {
     title: {
       text: 'Article Date',
-      font: { size: 15 * scale, color: '#333333' },
+      font: { size: 15 * scale, color: COLORS.text },
       standoff: 15 * scale
     },
     type: 'date',
+    range: dateRange,
     domain: [0, datesEnd],
-    tickfont: { size: 12 * scale, color: '#333333' },
+    gridcolor: COLORS.grid,
+    tickfont: { size: 12 * scale, color: COLORS.text },
     automargin: true
   },
 
@@ -365,11 +440,11 @@ const layout = {
       fixedrange: true,
       showgrid: false,
       zeroline: false,
-      showticklabels: window.innerWidth >= 1200, // would overlap the dates on narrower screens
+      showticklabels: wide, // would overlap the dates on narrower screens
       tickvals: [0],
       ticktext: ['Draft'],
       tickangle: 0,
-      tickfont: { size: 12 * scale, color: '#1e3a8a' }
+      tickfont: { size: 12 * scale, color: COLORS.draft }
     }
   }),
 
@@ -377,11 +452,13 @@ const layout = {
   yaxis: {
     title: {
       text: 'Big Board Rank',
-      font: { size: 15 * scale, color: '#333333' },
+      font: { size: 15 * scale, color: COLORS.text },
       standoff: 15 * scale
     },
     range: [105, 0],
-    tickfont: { size: 12 * scale, color: '#333333' },
+    gridcolor: COLORS.grid,
+    zerolinecolor: COLORS.axis,
+    tickfont: { size: 12 * scale, color: COLORS.text },
     automargin: true
   },
 
@@ -395,7 +472,7 @@ const layout = {
     y0: rank,
     y1: rank,
     line: {
-      color: '#38bdf8',
+      color: COLORS.rounds,
       dash: 'dash',
       width: 1.5 * scale
     }
@@ -423,42 +500,42 @@ const layout = {
     arrowhead: 2,
     arrowsize: 1,
     arrowwidth: 1.5 * scale,
-    arrowcolor: '#38bdf8',
+    arrowcolor: COLORS.rounds,
 
     font: {
       size: 11 * scale,
-      color: '#555555'
+      color: COLORS.text
     },
 
     xanchor: 'left',
     align: 'left',
     bgcolor: 'rgba(255,255,255,0.85)',
     borderpad: 2
-  })),
+  })).concat(eventLabels),
 
   // Give labels and arrows enough space
   margin: {
     l: 100 * scale,
     r: 100 * scale,
-    t: largeScreen.matches ? 95 * scale : 130, // phones stack the legend in rows
-    b: 100 * scale
+    t: marginTop,
+    b: marginBottom
   },
 
   hovermode: 'closest',
   hoverlabel: { font: { size: 13 * scale } },
 
-  // Legend above the plot, aligned to its right edge
+  // Legend above the plot, aligned to its left edge
   showlegend: true,
   legend: {
     orientation: 'h',
-    x: 1,
-    xanchor: 'right',
-    y: 1.01,
+    x: 0,
+    xanchor: 'left',
+    y: legendY,
     yanchor: 'bottom',
-    font: { size: 12 * scale }
+    font: { size: 12 * scale, color: COLORS.text }
   },
-  paper_bgcolor: '#ffffff',
-  plot_bgcolor: '#ffffff'
+  paper_bgcolor: COLORS.pageBackground,
+  plot_bgcolor: COLORS.plotBackground
 };
 
 
@@ -476,6 +553,7 @@ const layout = {
   playerSelect.addEventListener('change', drawPlot);
   sourceSelect.addEventListener('change', drawPlot);
   largeScreen.addEventListener('change', drawPlot);
+  wideScreen.addEventListener('change', drawPlot);
 
   updateSources();
   updatePlayers();
