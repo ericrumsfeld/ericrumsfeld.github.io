@@ -1,6 +1,6 @@
 <!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> NBA Draft Player Movement Tracker | Eric Rumsfeld </title> <meta name="author" content="Eric Rumsfeld "> <meta name="description" content="Interactive visualization of NBA Draft prospect rankings across multiple seasons."> <meta name="keywords" content="data science, sports analytics"> <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; media-src 'self' https:; frame-src 'self' https:; connect-src 'self' https:;"> <link rel="stylesheet" href="/assets/css/bootstrap.min.css?v=a4b3f509e79c54a512b890d73235ef04"> <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mdbootstrap@4.20.0/css/mdb.min.css" integrity="sha256-jpjYvU3G3N6nrrBwXJoVEYI/0zw8htfFnhT9ljN3JJw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="/assets/css/academicons.min.css?v=f0b7046b84e425c55f3463ac249818f5"> <link defer rel="stylesheet" href="/assets/css/scholar-icons.css?v=62b2ac103a88034e6882a5be5f3e2772"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?v=591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="stylesheet" href="/assets/css/main.css?v=d41d8cd98f00b204e9800998ecf8427e"> <link rel="canonical" href="https://ericrumsfeld.github.io/projects/6_project_BB_Player_Movement/"> <script src="/assets/js/theme.js?v=5fea5159b787642c1bbc1f334d60f883"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?v=5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
     initTheme();
-  </script> </head> <body class="fixed-top-nav "> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> <span class="font-weight-bold">Eric Rumsfeld</span> </a> <button class="navbar-toggler collapsed ml-auto" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse text-right" id="navbarNav"> <ul class="navbar-nav ml-auto flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">Home </a> </li> <li class="nav-item active"> <a class="nav-link" href="/projects/">Projects <span class="sr-only">(current)</span> </a> </li> <li class="nav-item "> <a class="nav-link" href="/blog/">Articles </a> </li> <li class="nav-item "> <a class="nav-link" href="/resume/">Resume </a> </li> <li class="nav-item "> <a class="nav-link" href="/about-me/">About Me </a> </li> <li class="nav-item"> <button id="search-toggle" title="Search" onclick="openSearchModal()"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" title="Change theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">NBA Draft Player Movement Tracker</h1> <p class="post-description">Interactive visualization of NBA Draft prospect rankings across multiple seasons.</p> </header> <article> <script src="https://cdn.plot.ly/plotly-3.3.0.min.js"></script> <div style="display:flex; gap:20px; flex-wrap:wrap; margin-bottom:20px;"> <div> <label for="player">Player</label> <select id="player" style="width:230px;"></select> </div> <div> <label for="season">Season</label> <select id="season" style="width:150px;"></select> </div> <div> <label for="source">Highlight Article</label> <select id="source" style="width:180px;"></select> </div> </div> <style>#movement-plot{width:100%;min-height:550px}#movement-plot-wrap{display:flex;justify-content:center}@media(min-width:768px){#movement-plot{flex-shrink:0;width:max(100%,min(125%,100vw - 60px));min-height:688px}}</style> <div id="movement-plot-wrap"><div id="movement-plot"></div></div> <script>
+  </script> </head> <body class="fixed-top-nav "> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> <span class="font-weight-bold">Eric Rumsfeld</span> </a> <button class="navbar-toggler collapsed ml-auto" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse text-right" id="navbarNav"> <ul class="navbar-nav ml-auto flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">Home </a> </li> <li class="nav-item active"> <a class="nav-link" href="/projects/">Projects <span class="sr-only">(current)</span> </a> </li> <li class="nav-item "> <a class="nav-link" href="/blog/">Articles </a> </li> <li class="nav-item "> <a class="nav-link" href="/resume/">Resume </a> </li> <li class="nav-item "> <a class="nav-link" href="/about-me/">About Me </a> </li> <li class="nav-item"> <button id="search-toggle" title="Search" onclick="openSearchModal()"> <span class="nav-link">ctrl k <i class="fa-solid fa-magnifying-glass"></i></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" title="Change theme"> <i class="fa-half-sun-moon" id="light-toggle-system"></i> <i class="fa-solid fa-moon" id="light-toggle-dark"></i> <i class="fa-solid fa-sun" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title">NBA Draft Player Movement Tracker</h1> <p class="post-description">Interactive visualization of NBA Draft prospect rankings across multiple seasons.</p> </header> <article> <script src="https://cdn.plot.ly/plotly-3.3.0.min.js"></script> <div style="display:flex; gap:20px; flex-wrap:wrap; margin-bottom:20px;"> <div> <label for="player">Player</label> <select id="player" style="width:230px;"></select> </div> <div> <label for="season">Season</label> <select id="season" style="width:150px;"></select> </div> <div> <label for="source">Highlight Article</label> <select id="source" style="width:180px;"></select> </div> </div> <style>#movement-plot{width:100%;min-height:590px}#movement-plot-wrap{display:flex;justify-content:center}@media(min-width:768px){#movement-plot{flex-shrink:0;width:max(100%,min(125%,100vw - 60px));min-height:688px}}</style> <div id="movement-plot-wrap"><div id="movement-plot"></div></div> <script>
 (async function () {
   const [response, draftResponse] = await Promise.all([
     fetch("/assets/json/boards.json"),
@@ -89,8 +89,29 @@
   // Text, lines and dots are drawn at 125% on larger screens, 100% on phones
   const largeScreen = window.matchMedia('(min-width: 768px)');
 
+  // Wide enough for the event labels and legend to share one row above the plot
+  const wideScreen = window.matchMedia('(min-width: 1400px)');
+
+  // Every color on the plot
+  const COLORS = {
+    player: '#d93d59',      // rose red: selected player
+    highlight: '#edae49',   // marigold: highlighted article
+    draft: '#003d5b',       // deep navy: draft pick
+    march: '#7b4fa3',       // violet: March Madness
+    combine: '#00897b',     // sea teal: NBA Combine
+    rounds: '#7ba7c7',      // soft steel blue: Lottery / round lines
+    others: 'rgba(112,138,160,0.17)', // misty slate: all other players
+    title: '#1f2f3d',
+    text: '#4a5b6a',
+    grid: '#e4ebf1',
+    axis: '#9fb0be',
+    plotBackground: '#f9fbfc',
+    pageBackground: '#ffffff'
+  };
+
   function drawPlot() {
     const scale = largeScreen.matches ? 1.25 : 1;
+    const wide = wideScreen.matches;
 
     const season = seasonSelect.value;
     const player = playerSelect.value;
@@ -115,8 +136,8 @@
         y: rows.map(d => d.rank),
         type: 'scatter',
         mode: 'lines+markers',
-        line: {color: 'rgba(150,150,150,0.18)', width: 1 * scale},
-        marker: {color: 'rgba(150,150,150,0.18)', size: 3 * scale},
+        line: {color: COLORS.others, width: 1 * scale},
+        marker: {color: COLORS.others, size: 3 * scale},
         hoverinfo: 'skip',
         showlegend: false
       };
@@ -136,8 +157,8 @@
       type: 'scatter',
       mode: 'lines+markers',
       name: player,
-      line: {color: '#b91c1c', width: 2.5 * scale},
-      marker: {color: '#b91c1c', size: 8 * scale},
+      line: {color: COLORS.player, width: 2.5 * scale},
+      marker: {color: COLORS.player, size: 8 * scale, line: {color: COLORS.pageBackground, width: 1 * scale}},
       hovertemplate: hovertemplate
     });
 
@@ -152,7 +173,7 @@
         type: 'scatter',
         mode: 'markers',
         name: sourceSelect.value,
-        marker: {color: '#ffd700', size: 8 * scale},
+        marker: {color: COLORS.highlight, size: 8 * scale, line: {color: COLORS.pageBackground, width: 1 * scale}},
         hovertemplate: hovertemplate
       });
     }
@@ -173,7 +194,7 @@
         type: 'scatter',
         mode: 'markers',
         name: 'Draft Pick: ' + draftPick.pick,
-        marker: {color: '#1e3a8a', size: 11 * scale},
+        marker: {color: COLORS.draft, size: 11 * scale, line: {color: COLORS.pageBackground, width: 1 * scale}},
         cliponaxis: false,
         hovertemplate:
           '<b>' + escapeHtml(player) + '</b><br>' +
@@ -234,7 +255,7 @@ const eventShapes = (selectedEvents ? [
     y0: 0,
     y1: 1,
     line: {
-      color: '#fb5607',
+      color: COLORS.march,
       width: 2 * scale,
       dash: 'dash'
     }
@@ -248,7 +269,7 @@ const eventShapes = (selectedEvents ? [
     y0: 0,
     y1: 1,
     line: {
-      color: '#fb5607',
+      color: COLORS.march,
       width: 2 * scale,
       dash: 'dash'
     }
@@ -264,7 +285,7 @@ const eventShapes = (selectedEvents ? [
     y0: 0,
     y1: 1,
     line: {
-      color: '#006644',
+      color: COLORS.combine,
       width: 2 * scale,
       dash: 'dash'
     }
@@ -278,7 +299,7 @@ const eventShapes = (selectedEvents ? [
     y0: 0,
     y1: 1,
     line: {
-      color: '#006644',
+      color: COLORS.combine,
       width: 2 * scale,
       dash: 'dash'
     }
@@ -287,6 +308,54 @@ const eventShapes = (selectedEvents ? [
 
 
     
+// Date range from the boards alone, with a little padding. Set explicitly because
+// the event names would otherwise stretch the axis on small screens.
+const firstBoardDate = seasonData.reduce(
+  (min, d) => d.boardDate < min ? d.boardDate : min, lastBoardDate);
+const datePadding =
+  Math.max((Date.parse(lastBoardDate) - Date.parse(firstBoardDate)) * 0.055, 864e5);
+const dateRange = [
+  new Date(Date.parse(firstBoardDate) - datePadding).toISOString(),
+  new Date(Date.parse(lastBoardDate) + datePadding).toISOString()
+];
+
+// Event names above the plot, centered over their pair of dashed lines
+const labelRow = 18 * scale;
+
+const eventLabels = (selectedEvents ? [
+  { text: 'March Madness', color: COLORS.march, row: 0, nudge: -8,
+    start: selectedEvents.marchStart, end: selectedEvents.marchEnd },
+  // Raised one row on narrower screens so the two names don't collide
+  { text: 'NBA Combine', color: COLORS.combine, row: wide ? 0 : 1, nudge: 8,
+    start: selectedEvents.combineStart, end: selectedEvents.combineEnd }
+] : []).filter(event => event.start && event.start <= lastBoardDate)
+  .map(event => {
+    const middle = (Date.parse(event.start) + Date.parse(event.end)) / 2;
+    return {
+      xref: 'x',
+      // If only the first line is showing so far, sit above that line
+      x: event.end <= lastBoardDate
+        ? new Date(middle).toISOString().slice(0, 10) : event.start,
+      xshift: wide ? event.nudge : 0, // small gap when side by side
+      yref: 'paper',
+      y: 1,
+      yanchor: 'bottom',
+      yshift: (wide ? 8 : 3) * scale + event.row * labelRow,
+      text: '<b>' + event.text + '</b>',
+      showarrow: false,
+      font: { size: 12 * scale, color: event.color }
+    };
+  });
+
+// Space above the plot: title, then legend, then event names.
+// On wide screens the legend and event names share a row.
+const titleTop = wide ? 45 : (largeScreen.matches ? 25 : 12);
+const marginTop = wide ? 119 : (largeScreen.matches ? 168 : 160);
+const marginBottom = 100 * scale;
+const plotHeight =
+  (largeScreen.matches ? 688 : 590) - marginTop - marginBottom;
+const legendY = 1 + (wide ? 3 : 2 * labelRow + 6) / plotHeight;
+
 const layout = {
   // Dynamic plot title
   title: {
@@ -295,20 +364,26 @@ const layout = {
     xanchor: 'center',
     font: {
       size: 20 * scale,
-      color: '#333333'
-    }
+      color: COLORS.title
+    },
+    yref: 'container',
+    y: 1,
+    yanchor: 'top',
+    pad: { t: titleTop }
   },
 
   // X-axis
   xaxis: {
     title: {
       text: 'Article Date',
-      font: { size: 15 * scale, color: '#333333' },
+      font: { size: 15 * scale, color: COLORS.text },
       standoff: 15 * scale
     },
     type: 'date',
+    range: dateRange,
     domain: [0, datesEnd],
-    tickfont: { size: 12 * scale, color: '#333333' },
+    gridcolor: COLORS.grid,
+    tickfont: { size: 12 * scale, color: COLORS.text },
     automargin: true
   },
 
@@ -321,11 +396,11 @@ const layout = {
       fixedrange: true,
       showgrid: false,
       zeroline: false,
-      showticklabels: window.innerWidth >= 1200, // would overlap the dates on narrower screens
+      showticklabels: wide, // would overlap the dates on narrower screens
       tickvals: [0],
       ticktext: ['Draft'],
       tickangle: 0,
-      tickfont: { size: 12 * scale, color: '#1e3a8a' }
+      tickfont: { size: 12 * scale, color: COLORS.draft }
     }
   }),
 
@@ -333,11 +408,13 @@ const layout = {
   yaxis: {
     title: {
       text: 'Big Board Rank',
-      font: { size: 15 * scale, color: '#333333' },
+      font: { size: 15 * scale, color: COLORS.text },
       standoff: 15 * scale
     },
     range: [105, 0],
-    tickfont: { size: 12 * scale, color: '#333333' },
+    gridcolor: COLORS.grid,
+    zerolinecolor: COLORS.axis,
+    tickfont: { size: 12 * scale, color: COLORS.text },
     automargin: true
   },
 
@@ -351,7 +428,7 @@ const layout = {
     y0: rank,
     y1: rank,
     line: {
-      color: '#38bdf8',
+      color: COLORS.rounds,
       dash: 'dash',
       width: 1.5 * scale
     }
@@ -379,42 +456,42 @@ const layout = {
     arrowhead: 2,
     arrowsize: 1,
     arrowwidth: 1.5 * scale,
-    arrowcolor: '#38bdf8',
+    arrowcolor: COLORS.rounds,
 
     font: {
       size: 11 * scale,
-      color: '#555555'
+      color: COLORS.text
     },
 
     xanchor: 'left',
     align: 'left',
     bgcolor: 'rgba(255,255,255,0.85)',
     borderpad: 2
-  })),
+  })).concat(eventLabels),
 
   // Give labels and arrows enough space
   margin: {
     l: 100 * scale,
     r: 100 * scale,
-    t: largeScreen.matches ? 95 * scale : 130, // phones stack the legend in rows
-    b: 100 * scale
+    t: marginTop,
+    b: marginBottom
   },
 
   hovermode: 'closest',
   hoverlabel: { font: { size: 13 * scale } },
 
-  // Legend above the plot, aligned to its right edge
+  // Legend above the plot, aligned to its left edge
   showlegend: true,
   legend: {
     orientation: 'h',
-    x: 1,
-    xanchor: 'right',
-    y: 1.01,
+    x: 0,
+    xanchor: 'left',
+    y: legendY,
     yanchor: 'bottom',
-    font: { size: 12 * scale }
+    font: { size: 12 * scale, color: COLORS.text }
   },
-  paper_bgcolor: '#ffffff',
-  plot_bgcolor: '#ffffff'
+  paper_bgcolor: COLORS.pageBackground,
+  plot_bgcolor: COLORS.plotBackground
 };
 
 
@@ -432,6 +509,7 @@ const layout = {
   playerSelect.addEventListener('change', drawPlot);
   sourceSelect.addEventListener('change', drawPlot);
   largeScreen.addEventListener('change', drawPlot);
+  wideScreen.addEventListener('change', drawPlot);
 
   updateSources();
   updatePlayers();
